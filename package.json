@@ -1,0 +1,14 @@
+{
+    "name": "RUBIKs_CUBE",
+    "description": "A Node-RED Project",
+    "version": "0.0.1",
+    "dependencies": {
+        "node-red-node-pi-gpio": "2.0.7"
+    },
+    "node-red": {
+        "settings": {
+            "flowFile": "flows_RUBIKs_CUBE.json",
+            "credentialsFile": "flows_RUBIKs_CUBE_cred.json"
+        }
+    }
+}

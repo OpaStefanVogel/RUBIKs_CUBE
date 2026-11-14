@@ -1005,13 +1005,13 @@
         "id": "c29e705d.0a2258",
         "type": "rpi-gpio in",
         "z": "1777d44f.558154",
-        "name": "",
+        "name": "Sensor",
         "pin": "20",
         "intype": "up",
         "debounce": "80",
-        "read": true,
+        "read": false,
         "bcm": true,
-        "x": 640,
+        "x": 630,
         "y": 1040,
         "wires": [
             [
