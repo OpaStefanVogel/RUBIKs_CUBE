@@ -435,7 +435,7 @@ function animate_go() {//Log2.innerHTML=frametime+' '+Drehstart+' noch '+Drehlis
       if (n==14) {Drehstart=frametime;Drehliste.length=0;id_DreheR.click();return}
       if (n<6) drehe2(n,1,0); else drehe2(n-6,0,1);//am Platz
       ANZAHL_ZUEGE=ANZAHL_ZUEGE-1;
-      id_ANZAHL_ZUEGE.innerHTML='noch '+(ANZAHL_ZUEGE+Zusatzdrehungen)+' Drehungen';
+      id_ANZAHL_ZUEGE.innerHTML='noch '+ANZAHL_ZUEGE+'('+Zusatzdrehungen+') Drehungen';
       //alert(n);
       animate_start();
       Drehstart=frametime;
@@ -1497,7 +1497,7 @@ Vergleichsfarben=[
  
 function MinDist(fr,fg,fb,fm,h,s,l) {
   let RET='gray';
-  if (fr==99) if (fg>fb+25) RET='orange'; else RET='red';
+  if (fr==99) if (fg>fb+10) RET='orange'; else RET='red';
   if (fg==99) RET='green';
   if ((fr>50)&&(fg>70)) RET='yellow';
   if (fb==99) if (fm<70) RET='blue'; else RET='white';
@@ -1696,8 +1696,8 @@ button {font-size:1.3em}
 
   </style>
 
-<!---IP-Kamera:--->
-<div>Websocket <input id='websocket_Adresse' size='30' value="ws://192.168.43.39:1880/ws/motoren"/> <a href="http://www.w3.org/TR/2012/CR-websockets-20120920/#the-websocket-interface" id="Websocket_Status">CLOSED</a>.
+<!---IP-Kamera:--  entweder ws://ws://RUBIKs_CUBE:1880/ws/motoren oder 192.168.43.39:1880/ws/motoren oder 192.168.1.121:1880/ws/motoren    --->
+<div>Websocket <input id='websocket_Adresse' size='30' value="ws://192.168.1.121:1880/ws/motoren"/> <a href="http://www.w3.org/TR/2012/CR-websockets-20120920/#the-websocket-interface" id="Websocket_Status">CLOSED</a>.
   <button id='Websocket_verbinden'>verbinden</button>, 
   <button id='Lenken_linksrum'>Drehen↷</button>, 
   <button id='Lenken_rechtsrum'>Drehen↶</button>,
@@ -1708,7 +1708,7 @@ button {font-size:1.3em}
   gesendet: <span id='Antwort' style='display:flex; overflow:auto; white.space:pre'> </span>.
   </div>
 
-<div><a href='https://play.google.com/store/apps/details?id=com.pas.webcam'>IP-Webcam</a> installieren, auf Videoauflösung 352x288 und Port 56147 konfigurieren und starten, IP-Adresse hier <input id='id_port' value='http://192.168.43.1:56147'/> eintragen, <button id='id_Test4'>verbinden</button>,
+<div><a href='https://play.google.com/store/apps/details?id=com.pas.webcam'>IP-Webcam</a> installieren, auf Videoauflösung 352x288 und Port 56147 konfigurieren und starten, IP-Adresse hier <input id='id_port' value='http://localhost:56147'/> eintragen, <button id='id_Test4'>verbinden</button>,
   <input id='mit_Fokus' type='checkbox' checked='checked'/> mit Fokus.
   </div>
 
@@ -2004,6 +2004,8 @@ ok bis 0 herunterzählen statt -6
 .. mehr offset bei drehung rechts
 .. am Ende noch auf rot
 .. am Ende von websocket.message ein >gap >gap wegmachen
+.. die "noch" Zahl stimmt gar nicht
+.. Shutdown-Button
   </div>
   
 </body></html>

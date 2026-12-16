@@ -8,12 +8,22 @@
   </head>
 
 <body>
+<!--img src="https://img.bricklink.com/ItemImage/PL/3660.png"/-->
+<div style="float:right" >
+  <span id='id_brickText'> </span>
+  <img id="id_img1" src='undefined.jpg' height="100"/>
+  <!--img id="id_img1" src="6594.png"/-->
+  <img id="id_img2" src='undefined.jpg' height="100"/>
+  </div>
+<button id='id_weiter'>weiter</button> 
+<button id='id_zurueck'>zurueck</button>
+<span id='id_log1'> </span>
 <div id="canvas"></div>
-<button id='id_weiter'>weiter</button> <button id='id_zurueck'>zurueck</button> <span id='id_log1'> </span>
 <div id='Log_controls' style='font-family:Courier,monospace; white-space:pre;'> </div>
 <div id='Log' style='font-family:Courier,monospace; white-space:pre;'> </div>
+<div id='id_Log2' style='font-family:Courier,monospace; white-space:pre;'> </div>
 <div id='Tdok' style='font-family:Courier,monospace; white-space:pre;'> </div>
-<input id="frequency" type="range" min="0" max="1000" step="1" value="440">
+<input id="frequency" type="range" min="0" max="1000" step="1" value="440" style="font-size:1000%">
   </body>
 
 <style>
@@ -219,27 +229,30 @@ let recind=0;
 
 function Farbwechsel() {
   f=(f+1)%6;
-  return ['blue','green','red','orange','white','DarkSlateGray'][f];
+  return ['DeepSkyBlue','green','red','orange','white','DarkSlateGray'][f];
   }
   
 
-function b(px,py,pz3,dx,dy,dz3) {//Bausteinklötzer mehrere
-  let RET0=new THREE.Object3D();
-  let RET=new THREE.Mesh(
+let brickid=['3005'];
+let aid=['3707'];
+function b(brickid,px,py,pz3,dx,dy,dz3) {//Bausteinklötzer mehrere
+  let RET=new THREE.Object3D();
+  let RET0=new THREE.Mesh(
     new THREE.BoxGeometry(dx*P-0.01*P,dy*P-0.01*P,dz3/3*H-0.01*H),
 //    new THREE.BoxGeometry(dx*P-0.01*P,dy*P-0.01*P,dz3/3*H-0.01*H,dx,dy,Math.max(dz3/3,1)),
     new THREE.MeshPhysicalMaterial( {color: Farbwechsel(), metalness: 0, roughness: 0.3, reflexivity:1, transparent:true, opacity:1.0} )
     );
   //f=(f+0x080808)%0x800000+0x776655;
   //alert(f);
-  RET.position.set(dx/2*P,dy/2*P,dz3/6*H);
-  RET0.add(RET);
-  RET0.position.set(px*P,py*P,pz3/3*H);
-  recorder.push(RET0);//recind=recind+1;
-  return RET0;
+  RET0.position.set(dx/2*P,dy/2*P,dz3/6*H);
+  RET.userData={'brickid':brickid, 'brickText':'ein oder mehrere Bausteine zusammensetzen zu Länge='+xytel(dx)+', Breite='+xytel(dy)+', Höhe='+xytel(dz3/3)+', '}
+  RET.add(RET0);
+  RET.position.set(px*P,py*P,pz3/3*H);
+  recorder.push(RET);//recind=recind+1;
+  return RET;
   }
 
-function a(px,py,pz3,dy) {//Achse
+function a(brickid,px,py,pz3,dy) {//Achse
   const RET=new THREE.Object3D();
   const RET2=new THREE.Mesh(
     new THREE.CylinderGeometry(0.2*P,0.2*P,dy*P-0.03*P,6),
@@ -247,19 +260,21 @@ function a(px,py,pz3,dy) {//Achse
     );
   RET2.rotateX(Math.PI/2);
   RET2.position.set(0,0,dy/2*P);
+  RET.userData={'brickid':brickid, 'brickText':'Achse der Länge L='+xytel(dy)+', ähnlich zu '+brickid.join('+')}
   RET.add(RET2,new THREE.AxesHelper(0.01));
   RET.position.set(px*P,py*P,pz3/3*H);
   recorder.push(RET);//recind=recind+1;
   return RET;
   }
 
-//  b(-2,-2,4*3+1,4,4,2*3+1),//Motorblock1
-//  b(-2,-2,6*3+2,2,4,2),//noch Motorblock1
-function m(px,py,pz3) {//Motorblock
+//  b(brickid,-2,-2,4*3+1,4,4,2*3+1),//Motorblock1
+//  b(brickid,-2,-2,6*3+2,2,4,2),//noch Motorblock1
+function m(brickid,px,py,pz3) {//Motorblock
   const RET=new THREE.Object3D();
-  RET.add(b(0,0,0,4,4,2*3+1));
-  RET.add(b(0,0,2*3+1,2,4,2));
-  RET.add(a(1,2,1*3+1,4).rotateY(Math.PI/2));
+  RET.add(b(brickid,0,0,0,4,4,2*3+1));
+  RET.add(b(brickid,0,0,2*3+1,2,4,2));
+  RET.add(a(aid,1,2,1*3+1,4).rotateY(Math.PI/2));
+  RET.userData={'brickid':brickid, 'brickText':'Motorblock '+brickid.join('+')}
   RET.position.set(px*P,py*P,pz3/3*H);
   recorder.pop();
   recorder.pop();
@@ -269,7 +284,7 @@ function m(px,py,pz3) {//Motorblock
   }
 
 
-function r(pz3,rad,dicke) {//Rad
+function r(brickid,pz3,rad,dicke) {//Rad
   const RET=new THREE.Object3D();
   const RET2=new THREE.Mesh(
     new THREE.CylinderGeometry(rad*P,rad*P,dicke*P,32),
@@ -279,11 +294,12 @@ function r(pz3,rad,dicke) {//Rad
   RET2.position.set(0,0,P/8);
   RET.add(RET2,new THREE.AxesHelper(0.002*rad));
   RET.position.set(0,0,pz3/3*H);
+  RET.userData={'brickid':brickid, 'brickText':'Rad '+brickid.join('+')}
   recorder.push(RET);//recind=recind+1;
   return RET;
   }
 
-function z(px,py,pz3,zz) {//Zahnrad 8, 16, 24, 40,
+function z(brickid,pz3,zz) {//Zahnrad 8, 16, 24, 40,
   const RET=new THREE.Object3D();
   const RET2=new THREE.Mesh(
     new THREE.CylinderGeometry(zz*P/16,zz*P/16,P/4,zz),
@@ -292,16 +308,17 @@ function z(px,py,pz3,zz) {//Zahnrad 8, 16, 24, 40,
   RET2.rotateX(Math.PI/2);
   RET2.position.set(0,0,P/8);
   RET.add(RET2,new THREE.AxesHelper(0.002*zz));
-  RET.position.set(px*P,py*P,pz3/3*H);
+  RET.userData={'brickid':brickid, 'brickText':'Zahnrad '+zz+' Zähne, ähnlich zu '+brickid.join('+')}
+  RET.position.set(0,0,pz3/3*H);
   recorder.push(RET);//recind=recind+1;
   return RET;
   }
 
-function Doppelbuegel(px,py,pz3) {//Achse
+function Doppelbuegel(brickid,px,py,pz3) {//Achse
   const RET=new THREE.Object3D();
   const dbmat=new THREE.MeshPhysicalMaterial( {color: 'yellow', metalness: 0, roughness: 0.3, reflexivity:1} );
 
-  //const RET2=b(-0.5,-0.5,0*3,1,6,1*3);
+  //const RET2=b(brickid,-0.5,-0.5,0*3,1,6,1*3);
   const RET2=new THREE.Mesh(
     new THREE.BoxGeometry(1*P,3*P,1*3/3*H,1,3,1),
     dbmat
@@ -309,7 +326,7 @@ function Doppelbuegel(px,py,pz3) {//Achse
 //  RET2.add(new THREE.AxesHelper(0.4));
   RET2.rotateY(Math.PI/2);
   RET2.position.set(0*P,1*P,0.6*P);
-  //const RET3=b(-6.1,-1,0*3,1,10,1*3);
+  //const RET3=b(brickid,-6.1,-1,0*3,1,10,1*3);
   const RET3=new THREE.Mesh(
     new THREE.BoxGeometry(1*P,7*P,1*3/3*H,1,7,1),
     dbmat
@@ -327,12 +344,13 @@ function Doppelbuegel(px,py,pz3) {//Achse
   RET4.position.set((-1.47426+0.6)*P,(3-0.47426+0.6)*P,0.6*P);
 //  RET.add(new THREE.AxesHelper(0.4));
   RET.add(RET2,RET3,RET4);
+  RET.userData={'brickid':brickid, 'brickText':'Doppelbügel '+brickid.join('+')}
   RET.position.set(px*P,py*P,pz3/3*H);
   recorder.push(RET);//recind=recind+1;
   return RET;
   }
 
-function P345(px,py,pz3) {
+function P345(brickid,px,py,pz3) {
   const RET=new THREE.Object3D();
   const dbmat=new THREE.MeshPhysicalMaterial( {color: 'black', metalness: 0, roughness: 0.3, reflexivity:1} );
   const RET2=new THREE.Mesh(
@@ -351,12 +369,13 @@ function P345(px,py,pz3) {
   RET4.position.set(-2*P,4.5*P,0.6*P);//♥
 //  RET.add(new THREE.AxesHelper(0.4));
   RET.add(RET2,RET4);
+  RET.userData={'brickid':brickid, 'brickText':'Schrägbügel '+brickid.join('+')}
   RET.position.set(px*P,py*P,pz3/3*H);
   recorder.push(RET);//recind=recind+1;
   return RET;
   }
 
-function P33(px,py,pz3) {
+function P33(brickid,px,py,pz3) {
   const RET=new THREE.Object3D();
   const dbmat=new THREE.MeshPhysicalMaterial( {color: 'gray', metalness: 0, roughness: 0.3, reflexivity:1} );
   const RET2=new THREE.Mesh(
@@ -375,12 +394,13 @@ function P33(px,py,pz3) {
   RET4.position.set(-1*P,2*P,0.6*P);//♥
 //  RET.add(new THREE.AxesHelper(0.4));
   RET.add(RET2,RET4);
+  RET.userData={'brickid':brickid, 'brickText':'Winkel-3-3 '+brickid.join('+')}
   RET.position.set(px*P,py*P,pz3/3*H);
   recorder.push(RET);//recind=recind+1;
   return RET;
   }
 
-function P42(px,py,pz3) {
+function P42(brickid,px,py,pz3) {
   const RET=new THREE.Object3D();
   const dbmat=new THREE.MeshPhysicalMaterial( {color: 'black', metalness: 0, roughness: 0.3, reflexivity:1} );
   const RET2=new THREE.Mesh(
@@ -399,6 +419,7 @@ function P42(px,py,pz3) {
   RET4.position.set(0.5*P,3*P,0.6*P);//♥
 //  RET.add(new THREE.AxesHelper(0.4));
   RET.add(RET2,RET4);
+  RET.userData={'brickid':brickid,'brickText':'Winkel-2-4 '+brickid.join('+')}
   RET.position.set(px*P,py*P,pz3/3*H);
   recorder.push(RET);//recind=recind+1;
   return RET;
@@ -411,21 +432,21 @@ Grundplattenebene.position.set(-8*P,-3*P,0.02);
 Schreibtischebene.add(Grundplattenebene);
 let Grundplatte=0;//; Grundplatte.userData={txt:'Grundplatte'};
 Grundplattenebene.add(//new THREE.AxesHelper(0.5),
-  Grundplatte=b(0,0,-1,24,8,1),
-  b(6,9,0,1,13,5*3),
-  b(9,9,0,1,13,5*3),
-  b(6,8,5*3,1,16,1*3),
-  b(9,8,5*3,1,16,1*3),
-  b(0,-2,0,2,4,4*3+1),//Ständer für Motorblock
-  b(0, 8,0,2,4,4*3+1),//Ständer für Motorblock
-  m(-2,-2,4*3+1), //Motor zum Drehen
-  m(-2,8,4*3+1), //Motor zum Kippen
-  b(3,-2,0,2,4,5*3),  //Stütze für linkes Lager
-  b(11,-2,0,2,4,5*3), //Stütze für rechtes Lager
-  b( 4,-4,5*3,1,12,3),//linkes Lager für Schneckenachse
-  b(11,-4,5*3,1,12,3),//rechtes Lager für Schneckenachse
-  b( 2, 6,  0,10,1,5*3),//hintere Stütze für Schneckenlager
-  b(-2,1,7*3+1,2,8,1),  //verbindet die beiden Motorblöcke
+  Grundplatte=b(brickid,0,0,-1,24,8,1),
+  b(brickid,6,9,0,1,13,5*3),
+  b(brickid,9,9,0,1,13,5*3),
+  b(brickid,6,8,5*3,1,16,1*3),
+  b(brickid,9,8,5*3,1,16,1*3),
+  b(brickid,0,-2,0,2,4,4*3+1),//Ständer für Motorblock
+  b(brickid,0, 8,0,2,4,4*3+1),//Ständer für Motorblock
+  m(['71427c01'],-2,-2,4*3+1), //Motor zum Drehen
+  m(['71427c01'],-2,8,4*3+1), //Motor zum Kippen
+  b(brickid,3,-2,0,2,4,5*3),  //Stütze für linkes Lager
+  b(brickid,11,-2,0,2,4,5*3), //Stütze für rechtes Lager
+  b(brickid, 2, 6,  0,10,1,5*3),//hintere Stütze für Schneckenlager
+  b(brickid, 4,-4,5*3,1,12,3),//linkes Lager für Schneckenachse
+  b(brickid,11,-4,5*3,1,12,3),//rechtes Lager für Schneckenachse
+  b(brickid,-2,1,7*3+1,2,8,1),  //verbindet die beiden Motorblöcke
   );
 
 let Schneckenradachse=0;
@@ -437,44 +458,44 @@ let Endachse=0;
 let Deckelklappachse=0;
 let Rueckdrueckachse=0;
 Grundplattenebene.add(
-  Schneckenradachse=a( 3, 0,  6*3-1,10).add(
-    r(12.45,0.5,1),
+  Schneckenradachse=a(aid, 3, 0,  6*3-1,10).add(
+    r(brickid,12.45,0.5,1),
     ),
-  Drehtellerachse=a( 8, 3, 0,8).add(
-    z(0,0,5*3+1.5,40),
+  Drehtellerachse=a(aid, 8, 3, 0,8).add(
+    z(['3647'],5*3+1.5,40),
     Drehplattenebene.translateZ(8*H+H/3).add(//new THREE.AxesHelper(0.3),
-      b(-6,-6,-1,12,12,1),
-      b( 5,-7, 4, 2,12,1),
-      b(-7,-7, 4,12, 2,1),
-      b(-7,-5, 4, 2,12,1),
-      b(-5, 5, 4,12, 2,1),
+      b(brickid,-6,-6,-1,12,12,1),
+      b(brickid,  4,-3, 0, 2,6,3),
+      b(brickid, -3,-6, 0, 6,2,3),
+      b(brickid, -6,-3, 0, 2,6,3),
+      b(brickid, -3, 4, 0, 6,2,3),
       ),
     ),
-  Kippantriebsachse1=a( 3, 10,  6*3-1,8).add(
-    z(0,0,2*3+0.4,8),
+  Kippantriebsachse1=a(aid, 3, 10,  6*3-1,8).add(
+    z(['3647'],2*3+0.4,8),
     ),
-  Kippantriebsachse2=a( 4, 12,  6*3-1,8).add(
-    z(0,0,5*3+0.4,8),
-    z(0,0,1*3+0.8,24)
+  Kippantriebsachse2=a(aid, 4, 12,  6*3-1,8).add(
+    z(['3647'],5*3+0.4,8),
+    z(['3647'],1*3+0.8,24)
     ),
-  Kippantriebsachse3=a( 5, 14,  6*3-1,7).add(
-    z(0,0,2.2*3+0.4,8),
-    z(0,0,4*3+1,24)
+  Kippantriebsachse3=a(aid, 5, 14,  6*3-1,7).add(
+    z(['3647'],2.2*3+0.4,8),
+    z(['60c01'],4*3+1,24)
     ),
-  Kippantriebsachse4=a( 1, 17,  6*3-1,12).add(
-    z(0,0,5.5*3+0.4,40)
+  Kippantriebsachse4=a(aid, 1, 17,  6*3-1,12).add(
+    z(['3647'],5.5*3+0.4,40)
     ),
-  Endachse=a(3,22,6*3-1,6).rotateY(Math.PI/2).translateZ(2*P),
-  b(6,13,6*3,1,6,3*3),
-  b(9,13,6*3,1,6,3*3),
-  Rueckdrueckachse=a( 1, 14,  8*3+2,12).add(
-    P345(0,0,16).children[1].add(
-       a(2,2.5,0,4).add(
-         r(8,2,0.3),
-         r(1,2,0.3),
+  Endachse=a(aid,3,22,6*3-1,6).rotateY(Math.PI/2).translateZ(2*P),
+  b(brickid,6,13,6*3,1,6,3*3),
+  b(brickid,9,13,6*3,1,6,3*3),
+  Rueckdrueckachse=a(aid, 1, 14,  8*3+2,12).add(
+    P345(['6629'],0,0,16).children[1].add(
+       a(aid,2,2.5,0,4).add(
+         r(['6575'],8,2,0.3),
+         r(['6575'],1,2,0.3),
          ).rotateY(-Math.PI/2),
        ).parent,
-    P33(0,0,1.5*3).rotateZ(-Math.PI/2),
+    P33(['32056'],0,0,1.5*3).rotateZ(-Math.PI/2),
     ),
   );
 
@@ -482,18 +503,18 @@ Grundplattenebene.add(
 const Kippplattenebene=new THREE.Object3D();
 
 Kippantriebsachse4.add(
-  Doppelbuegel(-8,-4,4.2*3).rotateZ(Math.PI).rotateX(Math.PI),
-  P42(0,0,2.3*3).rotateZ(Math.PI),
-  Doppelbuegel(0,0,1.4*3),
-  Doppelbuegel(-8,-4,8.5*3).rotateZ(Math.PI).rotateX(Math.PI),
-  Doppelbuegel(0,0,9.3*3),
-  Deckelklappachse=a( -8, -4, 2,12),
-  a(-8,4,2,12),
+  Doppelbuegel(['32056'],-8,-4,4.2*3).rotateZ(Math.PI).rotateX(Math.PI),
+  P42(['32140'],0,0,2.3*3).rotateZ(Math.PI),
+  Doppelbuegel(['32056'],0,0,1.4*3),
+  Doppelbuegel(['32056'],-8,-4,8.5*3).rotateZ(Math.PI).rotateX(Math.PI),
+  Doppelbuegel(['32056'],0,0,9.3*3),
+  Deckelklappachse=a(aid, -8, -4, 2,12),
+  a(aid,-8,4,2,12),
   Kippplattenebene.rotateY(-Math.PI/2).rotateZ(-Math.PI/2).translateX((-5)*P).translateZ(8*P-2/3*H).add(//new THREE.AxesHelper(1.5),
-    b(0,2.9,0,12,1,1*3),
-    b(0,10.2,0,12,1,1*3),
-    b(10,2.9,3,2,1,1),
-    b(10,10.2,3,2,1,1),
+    b(brickid,0,2.9,0,12,1,1*3),
+    b(brickid,0,10.2,0,12,1,1*3),
+    b(brickid,10,2.9,3,2,1,1),
+    b(brickid,10,10.2,3,2,1,1),
     ),
   );
 
@@ -505,48 +526,50 @@ Deckelklappachse.add(
 
 Deckelplattenebene.add(
   //new THREE.AxesHelper(0.8),
-  b(0,0,0,6,1,1*3),
-  b(0,10,0,6,1,1*3),
-  b(1,0,1*3,16,1,1*3),
-  b(1,10,1*3,16,1,1*3),
-  b(1,0,2*3,6,1,1*3),
-  b(1,10,2*3,6,1,1*3),
-  a(2,-0.25,3*3-1,12).rotateX(-Math.PI/2).add(
-    z(0,0,2*3-1,6),
-    z(0,0,8*3,6)
+  b(brickid,0,0,0,6,1,1*3),
+  b(brickid,0,10,0,6,1,1*3),
+  b(brickid,1,0,1*3,16,1,1*3),
+  b(brickid,1,10,1*3,16,1,1*3),
+  b(brickid,1,0,2*3,6,1,1*3),
+  b(brickid,1,10,2*3,6,1,1*3),
+  a(aid,2,-0.25,3*3-1,12).rotateX(-Math.PI/2).add(
+    r(['3713'],2*3-1,0.4,0.3),
+    r(['3713'],8*3-1,0.4,0.3)
     ),
-  a(16,-0.25,2*3-1,12).rotateX(-Math.PI/2).add(
-    r(3*3-1,1,1),
-    r(7*3,1,1)
+  a(aid,16,-0.25,2*3-1,12).rotateX(-Math.PI/2).add(
+    r(['3482'],3*3-1,1,1),
+    r(['3482'],7*3-1,1,1)
     ),
-  b(12, 0  ,2*3,2,1,2*3),
-  b(12,10,2*3,2,1,2*3),
-  a(13,-0.25,4*3-1,12).rotateX(-Math.PI/2).add(
-    r(3*3-1,2,0.3),
-    r(7*3,2,0.3)
+  b(brickid,12, 0  ,2*3,2,1,2*3),
+  b(brickid,12,10,2*3,2,1,2*3),
+  a(aid,13,-0.25,4*3-1,12).rotateX(-Math.PI/2).add(
+    r(['4185','2815'],3*3-1,2,0.3),
+    r(['4185','2815'],7*3-1,2,0.3)
     ),
-  b(11, 0  ,-1*3,8,2,2*3),
-  b(11, 9,-1*3,8,2,2*3),
-  b(11, 0  ,-2*3,4,2,1*3),
-  b(11, 9,-2*3,4,2,1*3),
-  b(15, 0  ,-2*3,4,2,1*3),
-  b(15, 9,-2*3,4,2,1*3),
-  b(17, 0  ,1*3,2,2,1*3),
-  b(17, 9,1*3,2,2,1*3),
-  b(15, 0  ,2*3,4,2,1*3),
-  b(15, 9,2*3,4,2,1*3),
-  b(1,0,3*3,6,11,1),
+  b(brickid,11, 0  ,-1*3,8,2,2*3),
+  b(brickid,11, 9,-1*3,8,2,2*3),
+  b(brickid,11, 0  ,-2*3,4,2,1*3),
+  b(brickid,11, 9,-2*3,4,2,1*3),
+  b(['3660'],15, 0  ,-2*3,4,2,1*3),
+  b(['3660'],15, 9,-2*3,4,2,1*3),
+  b(brickid,17, 0  ,1*3,2,2,1*3),
+  b(brickid,17, 9,1*3,2,2,1*3),
+  b(brickid,15, 0  ,2*3,4,2,1*3),
+  b(brickid,15, 9,2*3,4,2,1*3),
+  b(brickid,1,0,3*3,6,11,1),
   );
 
 let aktueller_Klotz=0;
 Grundplattenebene.add(
-  a( 22, 6,  0,12).add(//new THREE.AxesHelper(0.8),
-     P345(0,0,6.5*3).children[1].add(
-       a(2,1.5,0,6).add(
-         aktueller_Klotz=r(10,3,3),
-         ).rotateY(-Math.PI/2),
-       ).parent,
-     ).rotateZ(0.12),
+  a(aid, 20, 5,  0,12).add(//new THREE.AxesHelper(0.8),
+    P345(['6629'],0,0,6*3).children[1].add(
+      a(aid,2,1.5,0,6).add(
+        aktueller_Klotz=r(["6595","6594"],10,3,3),
+        ).rotateY(-Math.PI/2),
+      ).parent,
+    ).rotateZ(0.02),
+  b(brickid,22,2,1*3,1,11,3),
+  b(brickid,24,2,1*3,1,11,3),
   );
 
 
@@ -554,12 +577,12 @@ controls.object.position.set(0.8,1,0.5);
 aktueller_Klotz.getWorldPosition(controls.target);
 aktueller_Klotz=0;
 
-let Startplatz=new THREE.Object3D(); //b(70,30,-180,6,1,1*3);
+let Startplatz=new THREE.Object3D(); //b(brickid,70,30,-180,6,1,1*3);
 Startplatz.position.set(1.6,0.8,-1);
 Startplatz.position.set(1.0,0.5,-0.4);
 Startplatz.add(
   new THREE.AxesHelper(0.07),
-  //b(70,30,-180,6,1,1*3),
+  //b(brickid,70,30,-180,6,1,1*3),
   );
 
 controllerTarget.add(
@@ -597,6 +620,23 @@ function xytel(p) {
   return RET;
   }
 
+function zeichne_brickid() {
+  if (aktueller_Klotz[1].userData) {
+    id_Log2.innerHTML=JSON.stringify(aktueller_Klotz[1].userData);
+    if (aktueller_Klotz[1].userData.brickid){
+      id_img1.src=aktueller_Klotz[1].userData.brickid[0]+'.png';
+      if (aktueller_Klotz[1].userData.brickid[1])
+        id_img2.src=aktueller_Klotz[1].userData.brickid[1]+'.png';
+        else id_img2.src='undefined.jpg';
+      id_brickText.innerHTML=aktueller_Klotz[1].userData.brickText;
+      } else {
+        id_img1.src='undefined.jpg';
+        id_img2.src='undefined.jpg';
+        id_brickText.innerHTML='';
+        }
+    }  
+  }
+
 function weiter() {
   if (recind==recorder.length) return; 
   control_time=frametime;
@@ -609,6 +649,7 @@ function weiter() {
   for (let ri of recorder[recind].getObjectsByProperty('isMesh',true)) ri.material.wireframe=true;
   aktueller_Klotz=[recind,recorder[recind].clone(),0];
   aktueller_Klotz[1].add(Transportsystem); 
+  zeichne_brickid();
   recorder[recind].parent.add(Bezugssystem);
   let p=recorder[recind].position;
   id_log1.innerHTML='<span style="color:red">d<sub>rot</sub> = '+xytel(p.x/P)+'*P,</span>&nbsp;&nbsp;&nbsp;<span style="color:green">d<sub>grün</sub> = '+xytel(p.y/P)+'*P;</span>&nbsp;&nbsp;&nbsp;<span style="color:blue">d<sub>blau</sub> = '+xytel(p.z/P)+'*P = '+xytel(p.z/H)+'*H;</span>';
@@ -639,6 +680,7 @@ function zurueck() {
   id_log1.innerHTML='<span style="color:red">d<sub>rot</sub> = '+xytel(p.x/P)+'*P,</span>&nbsp;&nbsp;&nbsp;<span style="color:green">d<sub>grün</sub> = '+xytel(p.y/P)+'*P;</span>&nbsp;&nbsp;&nbsp;<span style="color:blue">d<sub>blau</sub> = '+xytel(p.z/P)+'*P = '+xytel(p.z/H)+'*H;</span>';
   aktueller_Klotz=[recind,recorder[recind].clone(),0];
   aktueller_Klotz[1].add(Transportsystem); 
+  zeichne_brickid();
   scene.attach(aktueller_Klotz[1]);
   recorder[recind].getWorldPosition(aktueller_Klotz[1].position);
   recorder[recind].getWorldQuaternion(aktueller_Klotz[1].quaternion);
@@ -691,6 +733,7 @@ function bewege_aktuellen_Klotz() {
   setze_Rotation(frametime);
   }
 
+let Drehtellerachswinkel=0;
 function setze_Rotation(timestamp) {
   let Motor2Winkel=-Math.abs((timestamp/1000)%10-5)*Math.PI*4+19;
   Schneckenradachse.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,timestamp/1000*Math.PI*3,'XYZ'));
@@ -699,7 +742,8 @@ function setze_Rotation(timestamp) {
   Kippantriebsachse3.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,Motor2Winkel/9,'XYZ'));
   Kippantriebsachse4.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,-Motor2Winkel/45-1,'XYZ'));
   Rueckdrueckachse.setRotationFromEuler(new THREE.Euler(0,Math.PI/2,-Motor2Winkel/45+1.2,'XYZ'));
-  Drehtellerachse.setRotationFromEuler(new THREE.Euler(0,0,timestamp/1000*Math.PI/5,'XYZ'));
+  Drehtellerachse.setRotationFromEuler(new THREE.Euler(0,0,(Drehtellerachswinkel=timestamp/1000*3/5%(2*Math.PI)),'XYZ'));
+  //id_log1.innerText=Drehtellerachswinkel;
   if (Motor2Winkel<-15.2) {
     Deckelklappachse.lookAt(100,0,0);
     Deckelklappachse.rotateZ(-1.85);
@@ -731,6 +775,8 @@ setTimeout(function() {source3.stop()},1000);
 .. neue_Targetposition verschiebbar machen
 .. recorder.pop() vermeiden
 .. Ausgangskasten
+.. was jetzt noch fehlt: Achslängen, Sensorhalter, Sensordrücker, Drehtellerunterbau, dünne Rädchen, Rückdrückrädchen, flache, flache gelocht, quer gelocht, auch noch paar verschiedene normale Klötzer, Schneckenrad
+.. Sensorachse drehen
   </html>
 
 
